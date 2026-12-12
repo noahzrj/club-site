@@ -1,62 +1,53 @@
 ---
-import "../styles/global.css";
+import Layout from "../layouts/Layout.astro";
 const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href={`${siteBase}favicon.svg`} />
-    <link rel="icon" href={`${siteBase}favicon.ico`} />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Creds & Co.</title>
-  </head>
-  <body>
-    <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href={siteBase}>Creds <span>&</span> Co.</a>
-        <nav class="nav" aria-label="Main navigation">
-          <a href={siteBase} class="active">Home</a>
-          <a href={`${siteBase}draw/`}>Draw</a>
-          <a href={`${siteBase}art/`}>Art</a>
-        </nav>
-        <div class="header-status">
-          <span class="credit-pill" id="credit-balance">0 creds</span>
-          <button class="primary-btn" type="button" id="daily-reward-btn">Daily reward</button>
-        </div>
-      </header>
+<Layout title="Creds & Co." activePage="home">
+    <div class="sketch-intro" id="sketch-intro" aria-hidden="true">
+      <svg class="intro-writing" viewBox="0 0 620 190" role="presentation">
+        <path class="pencil-track" id="pencil-track" d="M75 143 C170 160 255 148 340 145 S475 143 535 132" />
+        <text class="intro-title" x="70" y="126">sketch room</text>
+        <path class="intro-underline" d="M76 145 C180 159 260 150 353 146 S475 143 537 132" />
+        <g class="intro-pencil">
+          <path d="m0 0 15-15 7 7L7 7 0 10Z" fill="#ffd46a" stroke="#573c28" stroke-width="2" />
+          <path d="m0 10 5-3 2 4-6 2Z" fill="#f3d4a3" />
+          <path d="m15-15 4-4 7 7-4 4Z" fill="#ee7d68" stroke="#573c28" stroke-width="1.5" />
+          <path d="m0 10-1 5 5-2Z" fill="#31233d" />
+          <animateMotion dur="1.55s" fill="freeze" begin="0.15s" rotate="auto">
+            <mpath href="#pencil-track" />
+          </animateMotion>
+        </g>
+      </svg>
+      <p>Make something wonderful</p>
+    </div>
 
       <main class="container">
         <section class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">Art club • drawing • creativity</p>
-            <h1>Build a style. Share a story. Earn creds.</h1>
-            <p>
-              Welcome to Creds & Co., a cozy art community where you draw whatever you want,
-              dress your avatar with stylish accessories, and post your best work for the whole club to admire.
+            <p class="eyebrow">Your little corner of the internet for making art</p>
+            <h1>Make a tiny doodle. Make someone’s day.</h1>
+            <p class="hero-description">
+              Creds & Co. is a cozy art club where you can draw whatever you imagine, share it on the community art wall,
+              and make the space your own. No perfect masterpiece needed—just bring an idea.
             </p>
             <div class="cta-row">
-              <a class="primary-btn" href={`${siteBase}draw/`}>Start drawing</a>
-              <a class="secondary-btn" href={`${siteBase}art/`}>Visit the art wall</a>
+              <a class="primary-btn" href={`${siteBase}draw/`}>Make your first doodle</a>
+              <a class="secondary-btn" href={`${siteBase}art/`}>Explore the art wall</a>
             </div>
+            <ul class="hero-highlights" aria-label="What you can do">
+              <li>Draw freely</li>
+              <li>Share with the club</li>
+              <li>Earn creds as you play</li>
+            </ul>
           </div>
 
           <div class="hero-panel">
             <div class="avatar-card">
-              <div class="avatar-stage" aria-label="Avatar preview">
-                <div class="avatar-silhouette">
-                  <svg class="avatar-gear crown" data-accessory="crown" viewBox="0 0 140 180" aria-label="Gold crown"><path d="M36 40 43 18 59 32 70 11 82 32 98 18 105 40Z" fill="#f3b82f" stroke="#99631c" stroke-width="3" stroke-linejoin="round"/><path d="M40 39h61v10H40z" fill="#d58b23"/><circle cx="70" cy="39" r="4" fill="#f06b86"/><circle cx="54" cy="39" r="3" fill="#70c8e8"/><circle cx="86" cy="39" r="3" fill="#70c8e8"/></svg>
-                  <svg class="avatar-gear beanie" data-accessory="beanie" viewBox="0 0 140 180" aria-label="Purple knit beanie"><path d="M35 44c1-21 16-35 35-35s34 14 35 35H35Z" fill="#8f6ad9" stroke="#61439e" stroke-width="3"/><path d="M34 39h72v12H34z" rx="6" fill="#b293f1" stroke="#61439e" stroke-width="3"/><path d="M52 14l-2 17m19-22v18m18-13 3 16" stroke="#cdb7ff" stroke-width="3" stroke-linecap="round"/></svg>
-                  <svg class="avatar-gear glasses" data-accessory="glasses" viewBox="0 0 140 180" aria-label="Round glasses"><g fill="none" stroke="#372d48" stroke-width="4"><rect x="34" y="45" width="31" height="22" rx="9"/><rect x="75" y="45" width="31" height="22" rx="9"/><path d="M65 52q5-5 10 0M34 50l-7-3m79 3 7-3"/></g><path d="M42 49h15m25 0h15" stroke="#fff" stroke-width="2" opacity=".65"/></svg>
-                  <svg class="avatar-gear wings" data-accessory="wings" viewBox="0 0 140 180" aria-label="White feather wings"><path d="M40 89C22 67 5 69 8 89c2 14 14 23 25 27-16-2-26 8-19 18 8 12 26 10 40-4l16-20ZM100 89c18-22 35-20 32 0-2 14-14 23-25 27 16-2 26 8 19 18-8 12-26 10-40-4L70 110Z" fill="#f4f0ff" stroke="#bdb2d5" stroke-width="3" stroke-linejoin="round"/><path d="m18 85 30 25m-27 4 29 9m72-38-30 25m27 4-29 9" stroke="#d3c9e6" stroke-width="2"/></svg>
-                  <svg class="avatar-gear scarf" data-accessory="scarf" viewBox="0 0 140 180" aria-label="Striped scarf"><path d="M43 78q27 13 54 0l-4 17q-23 13-46 0Z" fill="#e45f82" stroke="#a83c5e" stroke-width="3"/><path d="m81 92 14 2-1 35q-8 5-15-1Z" fill="#e45f82" stroke="#a83c5e" stroke-width="3"/><path d="m45 82 49 1m-47 8 45 1m-8 13 9 2m-9 10 9 2" stroke="#ffd4dc" stroke-width="3"/></svg>
-                  <svg class="avatar-gear cape" data-accessory="cape" viewBox="0 0 140 180" aria-label="Blue cape"><path d="m37 83 33 11 33-11-8 79H45Z" fill="#626acb" stroke="#343c91" stroke-width="3" stroke-linejoin="round"/><path d="m48 91 22 9 22-9-5 61H54Z" fill="#8589ed"/><path d="m60 91 10 8 10-8-10 21Z" fill="#f2c65d"/></svg>
-                  <svg class="avatar-gear hoodie" data-accessory="hoodie" viewBox="0 0 140 180" aria-label="Teal hoodie"><path d="M48 82q22-18 44 0l17 11-8 66H39l-8-66Z" fill="#46b7b2" stroke="#277f83" stroke-width="3" stroke-linejoin="round"/><path d="M50 83q20 23 40 0l-7 16H57Z" fill="#d1fbef" stroke="#277f83" stroke-width="3"/><path d="m62 96-2 21m18-21 2 21" stroke="#e1fff5" stroke-width="3" stroke-linecap="round"/><path d="M52 132h36v17H52z" rx="7" fill="#329a98"/></svg>
-                  <div class="avatar-head"></div>
-                  <div class="avatar-body"></div>
-                </div>
-              </div>
+              <button class="avatar-stage avatar-interactive" type="button" aria-label="Click your avatar for a reaction.">
+                <span class="avatar-reaction" aria-live="polite"></span>
+                <span class="avatar-art-slot"></span>
+              </button>
               <div class="avatar-meta">
                 <strong id="welcome-name">Guest artist</strong>
                 <span id="avatar-badges">Starter kit</span>
@@ -73,50 +64,20 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
           <div class="build-grid">
             <div class="avatar-card">
-              <div class="avatar-stage" aria-label="Current avatar preview">
-                <div class="avatar-silhouette">
-                  <svg class="avatar-gear crown" data-accessory="crown" viewBox="0 0 140 180" aria-label="Gold crown"><path d="M36 40 43 18 59 32 70 11 82 32 98 18 105 40Z" fill="#f3b82f" stroke="#99631c" stroke-width="3" stroke-linejoin="round"/><path d="M40 39h61v10H40z" fill="#d58b23"/><circle cx="70" cy="39" r="4" fill="#f06b86"/><circle cx="54" cy="39" r="3" fill="#70c8e8"/><circle cx="86" cy="39" r="3" fill="#70c8e8"/></svg>
-                  <svg class="avatar-gear beanie" data-accessory="beanie" viewBox="0 0 140 180" aria-label="Purple knit beanie"><path d="M35 44c1-21 16-35 35-35s34 14 35 35H35Z" fill="#8f6ad9" stroke="#61439e" stroke-width="3"/><path d="M34 39h72v12H34z" rx="6" fill="#b293f1" stroke="#61439e" stroke-width="3"/><path d="M52 14l-2 17m19-22v18m18-13 3 16" stroke="#cdb7ff" stroke-width="3" stroke-linecap="round"/></svg>
-                  <svg class="avatar-gear glasses" data-accessory="glasses" viewBox="0 0 140 180" aria-label="Round glasses"><g fill="none" stroke="#372d48" stroke-width="4"><rect x="34" y="45" width="31" height="22" rx="9"/><rect x="75" y="45" width="31" height="22" rx="9"/><path d="M65 52q5-5 10 0M34 50l-7-3m79 3 7-3"/></g><path d="M42 49h15m25 0h15" stroke="#fff" stroke-width="2" opacity=".65"/></svg>
-                  <svg class="avatar-gear wings" data-accessory="wings" viewBox="0 0 140 180" aria-label="White feather wings"><path d="M40 89C22 67 5 69 8 89c2 14 14 23 25 27-16-2-26 8-19 18 8 12 26 10 40-4l16-20ZM100 89c18-22 35-20 32 0-2 14-14 23-25 27 16-2 26 8 19 18-8 12-26 10-40-4L70 110Z" fill="#f4f0ff" stroke="#bdb2d5" stroke-width="3" stroke-linejoin="round"/><path d="m18 85 30 25m-27 4 29 9m72-38-30 25m27 4-29 9" stroke="#d3c9e6" stroke-width="2"/></svg>
-                  <svg class="avatar-gear scarf" data-accessory="scarf" viewBox="0 0 140 180" aria-label="Striped scarf"><path d="M43 78q27 13 54 0l-4 17q-23 13-46 0Z" fill="#e45f82" stroke="#a83c5e" stroke-width="3"/><path d="m81 92 14 2-1 35q-8 5-15-1Z" fill="#e45f82" stroke="#a83c5e" stroke-width="3"/><path d="m45 82 49 1m-47 8 45 1m-8 13 9 2m-9 10 9 2" stroke="#ffd4dc" stroke-width="3"/></svg>
-                  <svg class="avatar-gear cape" data-accessory="cape" viewBox="0 0 140 180" aria-label="Blue cape"><path d="m37 83 33 11 33-11-8 79H45Z" fill="#626acb" stroke="#343c91" stroke-width="3" stroke-linejoin="round"/><path d="m48 91 22 9 22-9-5 61H54Z" fill="#8589ed"/><path d="m60 91 10 8 10-8-10 21Z" fill="#f2c65d"/></svg>
-                  <svg class="avatar-gear hoodie" data-accessory="hoodie" viewBox="0 0 140 180" aria-label="Teal hoodie"><path d="M48 82q22-18 44 0l17 11-8 66H39l-8-66Z" fill="#46b7b2" stroke="#277f83" stroke-width="3" stroke-linejoin="round"/><path d="M50 83q20 23 40 0l-7 16H57Z" fill="#d1fbef" stroke="#277f83" stroke-width="3"/><path d="m62 96-2 21m18-21 2 21" stroke="#e1fff5" stroke-width="3" stroke-linecap="round"/><path d="M52 132h36v17H52z" rx="7" fill="#329a98"/></svg>
-                  <div class="avatar-head"></div>
-                  <div class="avatar-body"></div>
-                </div>
-              </div>
+              <button class="avatar-stage avatar-interactive" type="button" aria-label="Click your avatar for a reaction.">
+                <span class="avatar-reaction" aria-live="polite"></span>
+                <span class="avatar-art-slot"></span>
+              </button>
             </div>
 
-            <div class="accessory-list" id="accessory-list">
-              <button class="accessory-item active" type="button" data-accessory="glasses">
-                <strong>Glasses</strong>
-                <small>Smart and bold</small>
-              </button>
-              <button class="accessory-item" type="button" data-accessory="beanie">
-                <strong>Beanie</strong>
-                <small>Warm looks</small>
-              </button>
-              <button class="accessory-item" type="button" data-accessory="crown">
-                <strong>Crown</strong>
-                <small>Royal energy</small>
-              </button>
-              <button class="accessory-item" type="button" data-accessory="wings">
-                <strong>Wings</strong>
-                <small>Fly like a dream</small>
-              </button>
-              <button class="accessory-item" type="button" data-accessory="scarf">
-                <strong>Scarf</strong>
-                <small>Soft colors</small>
-              </button>
-              <button class="accessory-item" type="button" data-accessory="cape">
-                <strong>Cape</strong>
-                <small>Hero mode</small>
-              </button>
-              <button class="accessory-item" type="button" data-accessory="hoodie">
-                <strong>Hoodie</strong>
-                <small>Cozy style</small>
-              </button>
+            <div class="avatar-customizer">
+              <div class="customizer-group owned-group">
+                <div class="inventory-heading">
+                  <h3>Owned accessories</h3>
+                  <span class="inventory-count" id="inventory-count">0 owned</span>
+                </div>
+                <div class="accessory-list" id="accessory-list"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -124,61 +85,64 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         <section class="panel">
           <div class="section-heading">
             <h2>Accessory shop</h2>
-            <p>Spend your creds on better gear.</p>
+            <p>Buy an item to add it to your wardrobe, then equip it above.</p>
           </div>
 
           <div class="shop-grid">
-            <article class="shop-item">
-              <div class="item-art"><svg viewBox="0 0 140 180" aria-hidden="true"><path d="M36 90 43 55 59 75 70 42 82 75 98 55 105 90Z" fill="#f3b82f" stroke="#99631c" stroke-width="5" stroke-linejoin="round"/><path d="M40 88h61v15H40z" fill="#d58b23"/><circle cx="70" cy="89" r="6" fill="#f06b86"/></svg></div>
-              <div class="item-copy">
-                <h3>Crown</h3>
-                <p>Royal sparkle</p>
-              </div>
-              <div class="purchase-row">
-                <span class="price-tag">80 creds</span>
-                <button class="purchase-btn" type="button" data-item="crown" data-price="80">Buy</button>
-              </div>
+            <article class="shop-item" data-shop-item="crown">
+              <div class="item-art crown-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="m21 67 10-42 23 24 16-37 17 37 23-24 10 42Z" fill="#f6c344" stroke="#9c641e" stroke-width="5" stroke-linejoin="round"/><path d="M25 66h86v18H25z" rx="5" fill="#d9952d" stroke="#9c641e" stroke-width="4"/><circle cx="68" cy="74" r="6" fill="#ed7087"/><circle cx="45" cy="74" r="4" fill="#66c6e7"/><circle cx="91" cy="74" r="4" fill="#66c6e7"/></svg></div>
+              <div class="item-copy"><h3>Crown</h3><p>Royal sparkle</p></div>
+              <div class="purchase-row"><span class="price-tag">80 creds</span><button class="purchase-btn" type="button" data-item="crown" data-price="80">Buy</button></div>
             </article>
-
-            <article class="shop-item">
-              <div class="item-art"><svg viewBox="0 0 140 180" aria-hidden="true"><path d="M64 87C43 44 13 45 18 83c3 23 19 38 34 44-23-3-37 12-27 28 11 17 38 15 57-6l13-27Zm12 0c21-43 51-42 46-4-3 23-19 38-34 44 23-3 37 12 27 28-11 17-38 15-57-6l-13-27Z" fill="#f4f0ff" stroke="#bdb2d5" stroke-width="5"/></svg></div>
-              <div class="item-copy">
-                <h3>Wings</h3>
-                <p>Light as air</p>
-              </div>
-              <div class="purchase-row">
-                <span class="price-tag">110 creds</span>
-                <button class="purchase-btn" type="button" data-item="wings" data-price="110">Buy</button>
-              </div>
+            <article class="shop-item" data-shop-item="wings">
+              <div class="item-art wings-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M66 74C52 59 32 26 18 28 5 30 13 52 33 64 18 57 9 68 20 80c12 13 33 6 48-6Zm8 0c14-15 34-48 48-46 13 2 5 24-15 36 15-7 24 4 13 16-12 13-33 6-48-6Z" fill="#fffdf7" stroke="#c9bfd7" stroke-width="4" stroke-linejoin="round"/><path d="m25 43 29 28m-21-5 20 12m62-35L86 71m21-5-20 12" fill="none" stroke="#e4dff0" stroke-width="3" stroke-linecap="round"/></svg></div>
+              <div class="item-copy"><h3>Angel wings</h3><p>Soft feathered flight</p></div>
+              <div class="purchase-row"><span class="price-tag">110 creds</span><button class="purchase-btn" type="button" data-item="wings" data-price="110">Buy</button></div>
             </article>
-
-            <article class="shop-item">
-              <div class="item-art"><svg viewBox="0 0 140 180" aria-hidden="true"><g fill="none" stroke="#372d48" stroke-width="8"><rect x="20" y="70" width="43" height="30" rx="12"/><rect x="77" y="70" width="43" height="30" rx="12"/><path d="M63 78q7-8 14 0M20 76 9 70m111 6 11-6"/></g><path d="M28 75h20m38 0h20" stroke="#fff" stroke-width="3" opacity=".65"/></svg></div>
-              <div class="item-copy">
-                <h3>Glasses</h3>
-                <p>Cool observer</p>
-              </div>
-              <div class="purchase-row">
-                <span class="price-tag">50 creds</span>
-                <button class="purchase-btn" type="button" data-item="glasses" data-price="50">Buy</button>
-              </div>
+            <article class="shop-item" data-shop-item="beanie">
+              <div class="item-art beanie-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M28 64c0-26 17-43 42-43s42 17 42 43H28Z" fill="#9269d3" stroke="#604498" stroke-width="5"/><path d="M24 58h92v19H24z" rx="9" fill="#b496ec" stroke="#604498" stroke-width="5"/><path d="M49 35v18m21-32v34m21-21 4 19" fill="none" stroke="#d8c8fa" stroke-width="4" stroke-linecap="round"/></svg></div>
+              <div class="item-copy"><h3>Cloud beanie</h3><p>Soft knit, cozy fit</p></div>
+              <div class="purchase-row"><span class="price-tag">60 creds</span><button class="purchase-btn" type="button" data-item="beanie" data-price="60">Buy</button></div>
             </article>
-
-            <article class="shop-item">
-              <div class="item-art"><svg viewBox="0 0 140 180" aria-hidden="true"><path d="M25 92c2-37 20-60 45-60s43 23 45 60H25Z" fill="#8f6ad9" stroke="#61439e" stroke-width="6"/><path d="M21 84h98v18H21z" rx="9" fill="#b293f1" stroke="#61439e" stroke-width="6"/><path d="M49 49l-3 25m24-39v27m24-16 4 25" stroke="#cdb7ff" stroke-width="4"/></svg></div>
-              <div class="item-copy">
-                <h3>Beanie</h3>
-                <p>Cozy confidence</p>
-              </div>
-              <div class="purchase-row">
-                <span class="price-tag">60 creds</span>
-                <button class="purchase-btn" type="button" data-item="beanie" data-price="60">Buy</button>
-              </div>
+            <article class="shop-item" data-shop-item="hoodie">
+              <div class="item-art hoodie-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M48 22q22-20 44 0l25 15-11 51H34L23 37Z" fill="#39aaa5" stroke="#267872" stroke-width="5" stroke-linejoin="round"/><path d="M51 24q19 24 38 0l-7 19H58Z" fill="#d6fff1" stroke="#267872" stroke-width="4"/><path d="m65 44-2 20m14-20 2 20" fill="none" stroke="#d6fff1" stroke-width="4" stroke-linecap="round"/></svg></div>
+              <div class="item-copy"><h3>Studio hoodie</h3><p>A comfy everyday layer</p></div>
+              <div class="purchase-row"><span class="price-tag">90 creds</span><button class="purchase-btn" type="button" data-item="hoodie" data-price="90">Buy</button></div>
+            </article>
+            <article class="shop-item" data-shop-item="cape">
+              <div class="item-art cape-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="m44 19 26 12 26-12 20 12-12 59H36L24 31Z" fill="#626acb" stroke="#39408e" stroke-width="5" stroke-linejoin="round"/><path d="m54 28 16 8 16-8-4 52H58Z" fill="#8d8ff0"/><path d="m59 30 11 7 11-7-11 19Z" fill="#f6c64e"/></svg></div>
+              <div class="item-copy"><h3>Moonlit cape</h3><p>A little hero energy</p></div>
+              <div class="purchase-row"><span class="price-tag">75 creds</span><button class="purchase-btn" type="button" data-item="cape" data-price="75">Buy</button></div>
+            </article>
+            <article class="shop-item" data-shop-item="scarf">
+              <div class="item-art scarf-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M37 30q33 18 66 0l-5 23q-28 15-56 0Z" fill="#e45f82" stroke="#a83c5e" stroke-width="5"/><path d="m78 49 22 4-2 39q-12 7-23-2Z" fill="#e45f82" stroke="#a83c5e" stroke-width="5"/><path d="m42 37 55 4m-52 8 49 4m-14 9 17 3m-17 10 17 3" fill="none" stroke="#ffd4dc" stroke-width="4"/></svg></div>
+              <div class="item-copy"><h3>Rose scarf</h3><p>Warm stripes and tassels</p></div>
+              <div class="purchase-row"><span class="price-tag">45 creds</span><button class="purchase-btn" type="button" data-item="scarf" data-price="45">Buy</button></div>
+            </article>
+            <article class="shop-item" data-shop-item="halo">
+              <div class="item-art halo-art"><svg viewBox="0 0 140 100" aria-hidden="true"><ellipse cx="70" cy="56" rx="38" ry="12" fill="none" stroke="#f8d979" stroke-width="8"/><path d="m35 45 7 3m55-3-7 3M52 37l4 4m28-4-4 4" stroke="#fff2b7" stroke-width="5" stroke-linecap="round"/><circle cx="70" cy="38" r="3" fill="#fff2b7"/></svg></div>
+              <div class="item-copy"><h3>Starlight halo</h3><p>A little glow overhead</p></div>
+              <div class="purchase-row"><span class="price-tag">95 creds</span><button class="purchase-btn" type="button" data-item="halo" data-price="95">Buy</button></div>
+            </article>
+            <article class="shop-item" data-shop-item="flowercrown">
+              <div class="item-art flower-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M26 65q44-30 88 0" fill="none" stroke="#609867" stroke-width="7" stroke-linecap="round"/><g stroke="#c85a7b" stroke-width="3"><circle cx="38" cy="56" r="8" fill="#ffb5c8"/><circle cx="58" cy="45" r="9" fill="#f7d27b"/><circle cx="80" cy="45" r="9" fill="#f5a6bf"/><circle cx="101" cy="56" r="8" fill="#f4d282"/></g><g fill="#fff5df"><circle cx="38" cy="56" r="3"/><circle cx="58" cy="45" r="3"/><circle cx="80" cy="45" r="3"/><circle cx="101" cy="56" r="3"/></g></svg></div>
+              <div class="item-copy"><h3>Wildflower crown</h3><p>Fresh-picked and bright</p></div>
+              <div class="purchase-row"><span class="price-tag">70 creds</span><button class="purchase-btn" type="button" data-item="flowercrown" data-price="70">Buy</button></div>
+            </article>
+            <article class="shop-item" data-shop-item="glasses">
+              <div class="item-art glasses-art"><svg viewBox="0 0 140 100" aria-hidden="true"><g fill="rgba(157,210,231,.12)" stroke="#40334e" stroke-width="6"><circle cx="43" cy="51" r="19"/><circle cx="97" cy="51" r="19"/><path d="M62 47q8-8 16 0M24 47 12 39m104 8 12-8" fill="none" stroke-linecap="round"/></g><path d="m33 43 9-6m45 6 9-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+              <div class="item-copy"><h3>Round glasses</h3><p>Bright ideas incoming</p></div>
+              <div class="purchase-row"><span class="price-tag">50 creds</span><button class="purchase-btn" type="button" data-item="glasses" data-price="50">Buy</button></div>
+            </article>
+            <article class="shop-item" data-shop-item="backpack">
+              <div class="item-art backpack-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M45 32q0-16 25-16t25 16l12 12v42H33V44Z" fill="#e18c58" stroke="#944c38" stroke-width="5"/><path d="M48 35q22 15 44 0M42 60q28-12 56 0v19H42Z" fill="#f3b96d" stroke="#944c38" stroke-width="4"/><path d="M51 45v10m38-10v10" stroke="#ffdfaa" stroke-width="4" stroke-linecap="round"/></svg></div>
+              <div class="item-copy"><h3>Artist backpack</h3><p>Room for all your ideas</p></div>
+              <div class="purchase-row"><span class="price-tag">65 creds</span><button class="purchase-btn" type="button" data-item="backpack" data-price="65">Buy</button></div>
             </article>
           </div>
         </section>
       </main>
-    </div>
+
 
     <div class="login-overlay" id="login-overlay">
       <div class="login-card">
@@ -200,17 +164,113 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
     <script is:inline>
       const STORAGE_KEY = 'pixel-atelier-profile';
-      const defaultProfile = { name: '', password: '', creds: 120, accessories: ['glasses'], claimedAt: '' };
-      const profile = JSON.parse(localStorage.getItem(STORAGE_KEY) || JSON.stringify(defaultProfile));
+      const defaultProfile = {
+        name: '',
+        password: '',
+        creds: 120,
+        ownedAccessories: [],
+        equippedAccessories: [],
+        claimedAt: '',
+      };
+      const storedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      const profile = { ...defaultProfile, ...(storedProfile || {}) };
+      const legacyAccessories = Array.isArray(storedProfile?.accessories) ? storedProfile.accessories : [];
+      if (!Array.isArray(storedProfile?.ownedAccessories)) profile.ownedAccessories = [...legacyAccessories];
+      if (!Array.isArray(storedProfile?.equippedAccessories)) profile.equippedAccessories = [...legacyAccessories];
+      profile.creds = Number(profile.creds) || 0;
+
+      const accessoryCatalog = {
+        crown: { name: 'Crown', description: 'Royal sparkle', price: 80, slot: 'headwear' },
+        wings: { name: 'Angel wings', description: 'Feathered flight', price: 110, slot: 'back' },
+        beanie: { name: 'Cloud beanie', description: 'Soft knit, cozy fit', price: 60, slot: 'headwear' },
+        hoodie: { name: 'Studio hoodie', description: 'A comfy everyday layer', price: 90, slot: 'outfit' },
+        cape: { name: 'Moonlit cape', description: 'A little hero energy', price: 75, slot: 'back' },
+        scarf: { name: 'Rose scarf', description: 'Warm stripes and tassels', price: 45, slot: 'neck' },
+        halo: { name: 'Starlight halo', description: 'A little glow overhead', price: 95, slot: 'headwear' },
+        flowercrown: { name: 'Wildflower crown', description: 'Fresh-picked and bright', price: 70, slot: 'headwear' },
+        glasses: { name: 'Round glasses', description: 'Bright ideas incoming', price: 50, slot: 'eyewear' },
+        backpack: { name: 'Artist backpack', description: 'Room for all your ideas', price: 65, slot: 'back' },
+      };
+      profile.ownedAccessories = [...new Set(profile.ownedAccessories.filter((item) => accessoryCatalog[item]))];
+      profile.equippedAccessories = [...new Set(
+        profile.equippedAccessories.filter((item) => profile.ownedAccessories.includes(item)),
+      )];
       const balanceNode = document.getElementById('credit-balance');
       const welcomeName = document.getElementById('welcome-name');
       const avatarBadges = document.getElementById('avatar-badges');
       const loginOverlay = document.getElementById('login-overlay');
       const loginForm = document.getElementById('login-form');
       const rewardBtn = document.getElementById('daily-reward-btn');
+      const accessoryList = document.getElementById('accessory-list');
+      const inventoryCount = document.getElementById('inventory-count');
+      const avatarStages = [...document.querySelectorAll('.avatar-interactive')];
+      const avatarMarkup = createProfileAvatar();
+      document.querySelectorAll('.avatar-art-slot').forEach((slot) => {
+        slot.append(avatarMarkup.cloneNode(true));
+      });
+
+      function createProfileAvatar() {
+        const art = document.createElement('div');
+        art.className = 'avatar-art';
+        art.setAttribute('aria-hidden', 'true');
+
+        const shoulders = document.createElement('div');
+        shoulders.className = 'portrait-shoulders';
+        const shirt = document.createElement('div');
+        shirt.className = 'portrait-shirt';
+        shoulders.append(shirt);
+        art.append(shoulders);
+
+        const portrait = document.createElement('div');
+        portrait.className = 'portrait-head';
+
+        const face = document.createElement('div');
+        face.className = 'portrait-face';
+        const eyes = document.createElement('span');
+        eyes.className = 'portrait-eyes';
+        face.append(eyes);
+        portrait.append(face);
+        art.append(portrait);
+
+        const accessory = (item, content) => {
+          const element = document.createElement('span');
+          element.className = `portrait-accessory avatar-gear gear-${item}`;
+          element.dataset.item = item;
+          element.textContent = content;
+          art.append(element);
+        };
+        accessory('crown', '♛');
+        accessory('beanie', '');
+        accessory('flowercrown', '✿ ✿ ✿');
+        accessory('halo', '');
+        accessory('glasses', '');
+        accessory('wings', '✦');
+        accessory('cape', '');
+        accessory('hoodie', '');
+        accessory('scarf', '');
+        accessory('backpack', '');
+
+        return art;
+      }
+
+      const intro = document.getElementById('sketch-intro');
+      if (sessionStorage.getItem('sketch-room-intro-seen') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        intro.remove();
+      } else {
+        sessionStorage.setItem('sketch-room-intro-seen', 'true');
+        window.setTimeout(() => {
+          intro.classList.add('is-leaving');
+          window.setTimeout(() => intro.remove(), 650);
+        }, 2300);
+      }
+
+      function persistProfile() {
+        profile.accessories = [...profile.equippedAccessories];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      }
 
       function saveProfile() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+        persistProfile();
       }
 
       function ensureLoggedIn() {
@@ -227,14 +287,84 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       }
 
       function renderAvatar() {
-        const gearNodes = document.querySelectorAll('.avatar-gear');
-        const activeAccessories = new Set(profile.accessories || []);
-        gearNodes.forEach((node) => {
-          node.classList.toggle('visible', activeAccessories.has(node.dataset.accessory));
+        const equipped = new Set(profile.equippedAccessories);
+        avatarStages.forEach((stage) => {
+          stage.classList.toggle('equipped-wings', equipped.has('wings'));
+          stage.querySelectorAll('.avatar-gear[data-item]').forEach((node) => {
+            node.classList.toggle('is-equipped', equipped.has(node.dataset.item));
+          });
         });
 
         welcomeName.textContent = profile.name || 'Guest artist';
-        avatarBadges.textContent = `${(profile.accessories || []).length} accessories`;
+        const equippedCount = profile.equippedAccessories.length;
+        avatarBadges.textContent = `${equippedCount} ${equippedCount === 1 ? 'accessory' : 'accessories'} equipped`;
+        inventoryCount.textContent = `${profile.ownedAccessories.length} owned`;
+        renderInventory();
+        renderShop();
+      }
+
+      function renderInventory() {
+        accessoryList.replaceChildren();
+        if (profile.ownedAccessories.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'inventory-empty';
+          empty.textContent = 'Your wardrobe is empty. Pick something from the shop below.';
+          accessoryList.append(empty);
+          return;
+        }
+
+        profile.ownedAccessories.forEach((itemId) => {
+          const item = accessoryCatalog[itemId];
+          if (!item) return;
+          const button = document.createElement('button');
+          const isEquipped = profile.equippedAccessories.includes(itemId);
+          button.type = 'button';
+          button.className = `accessory-item${isEquipped ? ' active' : ''}`;
+          button.setAttribute('aria-pressed', String(isEquipped));
+          button.dataset.accessory = itemId;
+
+          const name = document.createElement('strong');
+          name.textContent = item.name;
+          const description = document.createElement('small');
+          description.textContent = isEquipped ? 'Equipped · click to remove' : 'Click to equip';
+          button.append(name, description);
+          button.addEventListener('click', () => toggleAccessory(itemId));
+          accessoryList.append(button);
+        });
+      }
+
+      function renderShop() {
+        document.querySelectorAll('.shop-item').forEach((card) => {
+          const itemId = card.dataset.shopItem;
+          const button = card.querySelector('.purchase-btn');
+          const owned = profile.ownedAccessories.includes(itemId);
+          button.textContent = owned ? 'Owned' : 'Buy';
+          button.disabled = owned;
+          button.setAttribute('aria-label', `${owned ? 'Already own' : 'Buy'} ${accessoryCatalog[itemId].name}`);
+          card.classList.toggle('is-owned', owned);
+        });
+      }
+
+      function toggleAccessory(itemId) {
+        if (!ensureLoggedIn()) return;
+        if (profile.equippedAccessories.includes(itemId)) {
+          profile.equippedAccessories = profile.equippedAccessories.filter((item) => item !== itemId);
+        } else {
+          const itemSlot = accessoryCatalog[itemId].slot;
+          const equippedInSlot = profile.equippedAccessories.filter(
+            (equippedId) => accessoryCatalog[equippedId]?.slot === itemSlot,
+          );
+          profile.equippedAccessories = [
+            ...profile.equippedAccessories.filter((equippedId) => !equippedInSlot.includes(equippedId)),
+            itemId,
+          ];
+        }
+        saveProfile();
+        renderAvatar();
+        avatarStages.forEach((stage) => {
+          stage.classList.add('is-reacting');
+          window.setTimeout(() => stage.classList.remove('is-reacting'), 700);
+        });
       }
 
       function claimDailyReward() {
@@ -244,7 +374,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
           alert('Already claimed today\'s reward partner.');
           return;
         }
-        profile.creds += 50;
+        profile.creds = Number(profile.creds || 0) + 50;
         profile.claimedAt = today;
         saveProfile();
         updateBalance();
@@ -253,7 +383,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
       function purchaseAccessory(itemName, price) {
         if (!ensureLoggedIn()) return;
-        const hasItem = (profile.accessories || []).includes(itemName);
+        const hasItem = profile.ownedAccessories.includes(itemName);
         if (hasItem) {
           alert('You already own that accessory.');
           return;
@@ -263,33 +393,19 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
           return;
         }
         profile.creds -= price;
-        profile.accessories = profile.accessories || [];
-        profile.accessories.push(itemName);
+        profile.ownedAccessories.push(itemName);
         saveProfile();
         renderAvatar();
         updateBalance();
+        alert(`${accessoryCatalog[itemName].name} added to your wardrobe. Equip it whenever you like!`);
       }
 
       function bindAccessoryButtons() {
-        document.querySelectorAll('.accessory-item').forEach((button) => {
-          const accessory = button.dataset.accessory;
-          button.classList.toggle('active', (profile.accessories || []).includes(accessory));
-          button.addEventListener('click', () => {
-            if (!ensureLoggedIn()) return;
-            const accessories = profile.accessories || [];
-            if (accessories.includes(accessory)) {
-              profile.accessories = accessories.filter((item) => item !== accessory);
-            } else {
-              profile.accessories = [...accessories, accessory];
-            }
-            saveProfile();
-            renderAvatar();
-            button.classList.toggle('active', profile.accessories.includes(accessory));
-          });
-        });
-
         document.querySelectorAll('.purchase-btn').forEach((button) => {
-          button.addEventListener('click', () => purchaseAccessory(button.dataset.item, Number(button.dataset.price)));
+          button.addEventListener('click', () => {
+            const item = accessoryCatalog[button.dataset.item];
+            if (item) purchaseAccessory(button.dataset.item, item.price);
+          });
         });
       }
 
@@ -302,9 +418,6 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         if (!name || !password) return;
         profile.name = name;
         profile.password = password;
-        if (!Array.isArray(profile.accessories) || !profile.accessories.length) {
-          profile.accessories = ['glasses'];
-        }
         saveProfile();
         renderAvatar();
         updateBalance();
@@ -316,6 +429,27 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       renderAvatar();
       updateBalance();
       ensureLoggedIn();
+
+      const reactions = [
+        'Ready to make something?',
+        'Your next idea is going to be great!',
+        'I love your style!',
+        'Let’s add a little color.',
+        'Thanks for stopping by!',
+      ];
+      avatarStages.forEach((stage) => {
+        const bubble = stage.querySelector('.avatar-reaction');
+        stage.addEventListener('click', () => {
+          bubble.textContent = reactions[Math.floor(Math.random() * reactions.length)];
+          bubble.classList.add('is-visible');
+          stage.classList.remove('is-reacting');
+          window.requestAnimationFrame(() => stage.classList.add('is-reacting'));
+          window.clearTimeout(stage.reactionTimeout);
+          stage.reactionTimeout = window.setTimeout(() => {
+            bubble.classList.remove('is-visible');
+            stage.classList.remove('is-reacting');
+          }, 2400);
+        });
+      });
     </script>
-  </body>
-</html>
+</Layout>

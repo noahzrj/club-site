@@ -1,0 +1,51 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  activePage: "home" | "draw" | "art";
+}
+
+const { title, activePage } = Astro.props;
+const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={`${siteBase}favicon.svg`} />
+    <link rel="icon" href={`${siteBase}favicon.ico`} />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href={siteBase}>Creds <span>&</span> Co.</a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href={siteBase} class:active={activePage === "home"}>Home</a>
+          <a href={`${siteBase}draw/`} class:active={activePage === "draw"}>Draw</a>
+          <a href={`${siteBase}art/`} class:active={activePage === "art"}>Art</a>
+        </nav>
+        <div class="header-status">
+          <span class="credit-pill" id="credit-balance">0 creds</span>
+          <button class="primary-btn" type="button" id="daily-reward-btn">Daily reward</button>
+        </div>
+      </header>
+
+      <slot />
+
+      <footer class="site-footer">
+        <a class="brand" href={siteBase}>Creds <span>&</span> Co.</a>
+        <p>A cozy little corner to make, share, and celebrate art.</p>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href={siteBase}>Home</a>
+          <a href={`${siteBase}draw/`}>Draw</a>
+          <a href={`${siteBase}art/`}>Art wall</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

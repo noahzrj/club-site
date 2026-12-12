@@ -1,28 +1,8 @@
 ---
-import "../styles/global.css";
-const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+import Layout from "../layouts/Layout.astro";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Draw | Creds & Co.</title>
-  </head>
-  <body>
-    <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href={siteBase}>Creds <span>&</span> Co.</a>
-        <nav class="nav" aria-label="Main navigation">
-          <a href={siteBase}>Home</a>
-          <a href={`${siteBase}draw/`} class="active">Draw</a>
-          <a href={`${siteBase}art/`}>Art</a>
-        </nav>
-        <div class="header-status">
-          <span class="credit-pill" id="credit-balance">0 creds</span>
-          <button class="primary-btn" type="button" id="daily-reward-btn">Daily reward</button>
-        </div>
-      </header>
+<Layout title="Draw | Creds & Co." activePage="draw">
 
       <main class="container">
         <div class="page-header">
@@ -41,6 +21,9 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
                 <button class="tool-btn" type="button" data-tool="eraser" aria-pressed="false">Eraser</button>
                 <button class="tool-btn" type="button" data-tool="line" aria-pressed="false">Straight line</button>
                 <button class="tool-btn" type="button" data-tool="circle" aria-pressed="false">Circle</button>
+                <button class="tool-btn" type="button" data-tool="rectangle" aria-pressed="false">Rectangle</button>
+                <button class="tool-btn" type="button" data-tool="fill" aria-pressed="false">Fill</button>
+                <button class="tool-btn" type="button" data-tool="picker" aria-pressed="false">Eyedropper</button>
                 <button class="tool-btn" type="button" data-tool="blend" aria-pressed="false">Blend</button>
               </div>
               <button class="secondary-btn" type="button" id="clear-canvas">Clear</button>
@@ -91,7 +74,6 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
           </aside>
         </section>
       </main>
-    </div>
 
     <div class="login-overlay" id="login-overlay">
       <div class="login-card">
@@ -115,7 +97,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       const STORAGE_KEY = 'pixel-atelier-profile';
       const ART_KEY = 'pixel-atelier-artworks';
       const DRAFT_KEY = 'pixel-atelier-draft';
-      const defaultProfile = { name: '', password: '', creds: 120, accessories: ['glasses'], claimedAt: '' };
+      const defaultProfile = { name: '', password: '', creds: 120, accessories: [], claimedAt: '' };
 
       const profile = JSON.parse(localStorage.getItem(STORAGE_KEY) || JSON.stringify(defaultProfile));
       const dailyRewardBtn = document.getElementById('daily-reward-btn');
@@ -173,7 +155,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         profile.name = name;
         profile.password = password;
         profile.creds = Number(profile.creds || 0);
-        profile.accessories = Array.isArray(profile.accessories) && profile.accessories.length ? profile.accessories : ['glasses'];
+        if (!Array.isArray(profile.accessories)) profile.accessories = [];
         saveProfile();
         loginOverlay.classList.remove('visible');
         loginForm.reset();
@@ -276,6 +258,13 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         if (activeTool === 'line') {
           ctx.moveTo(startPoint.x, startPoint.y);
           ctx.lineTo(point.x, point.y);
+        } else if (activeTool === 'rectangle') {
+          ctx.rect(
+            startPoint.x,
+            startPoint.y,
+            point.x - startPoint.x,
+            point.y - startPoint.y,
+          );
         } else {
           const dx = point.x - startPoint.x;
           const dy = point.y - startPoint.y;
@@ -284,17 +273,147 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         ctx.stroke();
       }
 
+      function colorAt(point) {
+        const x = Math.min(canvas.width - 1, Math.max(0, Math.floor(point.x * canvasRatio)));
+        const y = Math.min(canvas.height - 1, Math.max(0, Math.floor(point.y * canvasRatio)));
+        const [red, green, blue] = ctx.getImageData(x, y, 1, 1).data;
+        return `#${[red, green, blue].map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+      }
+
+      function floodFill(point) {
+        const width = canvas.width;
+        const height = canvas.height;
+        const image = ctx.getImageData(0, 0, width, height);
+        const pixels = image.data;
+        const startX = Math.min(width - 1, Math.max(0, Math.floor(point.x * canvasRatio)));
+        const startY = Math.min(height - 1, Math.max(0, Math.floor(point.y * canvasRatio)));
+        const startIndex = (startY * width + startX) * 4;
+        const target = [pixels[startIndex], pixels[startIndex + 1], pixels[startIndex + 2], pixels[startIndex + 3]];
+        const fill = [
+          Number.parseInt(currentColor.slice(1, 3), 16),
+          Number.parseInt(currentColor.slice(3, 5), 16),
+          Number.parseInt(currentColor.slice(5, 7), 16),
+          255,
+        ];
+
+        if (target.every((value, index) => value === fill[index])) return false;
+
+        const matchesTarget = (index) => (
+          Math.abs(pixels[index] - target[0]) <= 18
+          && Math.abs(pixels[index + 1] - target[1]) <= 18
+          && Math.abs(pixels[index + 2] - target[2]) <= 18
+          && Math.abs(pixels[index + 3] - target[3]) <= 16
+        );
+        const visited = new Uint8Array(width * height);
+        const queue = new Uint32Array(width * height);
+        let queueStart = 0;
+        let queueEnd = 1;
+        const startPixel = startY * width + startX;
+        queue[0] = startPixel;
+        visited[startPixel] = 1;
+        const enqueue = (neighbor) => {
+          if (visited[neighbor]) return;
+          visited[neighbor] = 1;
+          if (matchesTarget(neighbor * 4)) queue[queueEnd++] = neighbor;
+        };
+
+        while (queueStart < queueEnd) {
+          const pixel = queue[queueStart++];
+          const index = pixel * 4;
+          pixels[index] = fill[0];
+          pixels[index + 1] = fill[1];
+          pixels[index + 2] = fill[2];
+          pixels[index + 3] = fill[3];
+
+          const x = pixel % width;
+          if (x > 0) enqueue(pixel - 1);
+          if (x < width - 1) enqueue(pixel + 1);
+          if (pixel >= width) enqueue(pixel - width);
+          if (pixel < width * (height - 1)) enqueue(pixel + width);
+        }
+
+        ctx.putImageData(image, 0, 0);
+        return true;
+      }
+
+      function blendAt(point) {
+        const radius = Math.max(2, Math.round(Number(brushSizeInput.value) * canvasRatio / 2));
+        const kernelRadius = Math.max(1, Math.round(canvasRatio * 1.5));
+        const centerX = Math.round(point.x * canvasRatio);
+        const centerY = Math.round(point.y * canvasRatio);
+        const left = Math.max(0, centerX - radius - kernelRadius);
+        const top = Math.max(0, centerY - radius - kernelRadius);
+        const right = Math.min(canvas.width, centerX + radius + kernelRadius + 1);
+        const bottom = Math.min(canvas.height, centerY + radius + kernelRadius + 1);
+        const image = ctx.getImageData(left, top, right - left, bottom - top);
+        const original = new Uint8ClampedArray(image.data);
+        const width = image.width;
+        const height = image.height;
+        const mix = 0.55;
+
+        for (let y = Math.max(0, centerY - radius - top); y < Math.min(height, centerY + radius - top + 1); y += 1) {
+          for (let x = Math.max(0, centerX - radius - left); x < Math.min(width, centerX + radius - left + 1); x += 1) {
+            const dx = x + left - centerX;
+            const dy = y + top - centerY;
+            if (dx * dx + dy * dy > radius * radius) continue;
+
+            const index = (y * width + x) * 4;
+            let red = 0;
+            let green = 0;
+            let blue = 0;
+            let samples = 0;
+            for (let offsetY = -kernelRadius; offsetY <= kernelRadius; offsetY += kernelRadius) {
+              for (let offsetX = -kernelRadius; offsetX <= kernelRadius; offsetX += kernelRadius) {
+                if (offsetX === 0 && offsetY === 0) continue;
+                const sampleX = Math.min(width - 1, Math.max(0, x + offsetX));
+                const sampleY = Math.min(height - 1, Math.max(0, y + offsetY));
+                const sampleIndex = (sampleY * width + sampleX) * 4;
+                red += original[sampleIndex];
+                green += original[sampleIndex + 1];
+                blue += original[sampleIndex + 2];
+                samples += 1;
+              }
+            }
+
+            image.data[index] = original[index] * (1 - mix) + (red / samples) * mix;
+            image.data[index + 1] = original[index + 1] * (1 - mix) + (green / samples) * mix;
+            image.data[index + 2] = original[index + 2] * (1 - mix) + (blue / samples) * mix;
+          }
+        }
+
+        ctx.putImageData(image, left, top);
+      }
+
       function beginPaint(event) {
         if (!ensureLoggedIn()) return;
         event.preventDefault();
+        const point = getRelativePosition(event);
+        if (activeTool === 'picker') {
+          setColor(colorAt(point));
+          return;
+        }
+
+        if (activeTool === 'fill') {
+          const beforeFill = snapshot();
+          if (floodFill(point)) {
+            undoHistory.push(beforeFill);
+            redoHistory = [];
+          }
+          return;
+        }
+
         drawing = true;
-        startPoint = getRelativePosition(event);
+        startPoint = point;
         strokeSnapshot = snapshot();
         undoHistory.push(strokeSnapshot);
         redoHistory = [];
         canvas.setPointerCapture(event.pointerId);
-        if (activeTool === 'line' || activeTool === 'circle') {
+        if (activeTool === 'line' || activeTool === 'circle' || activeTool === 'rectangle') {
           strokeSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        if (activeTool === 'blend') {
+          blendAt(startPoint);
           return;
         }
         ctx.beginPath();
@@ -306,12 +425,6 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
           ctx.strokeStyle = '#fffdf9';
           ctx.lineWidth *= 2.5;
           ctx.globalCompositeOperation = 'source-over';
-        } else if (activeTool === 'blend') {
-          ctx.strokeStyle = currentColor;
-          ctx.lineWidth *= 2;
-          ctx.globalAlpha = 0.22;
-          ctx.shadowColor = currentColor;
-          ctx.shadowBlur = Number(brushSizeInput.value) * 1.8;
         } else {
           ctx.strokeStyle = currentColor;
         }
@@ -320,9 +433,13 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       function paint(event) {
         if (!drawing) return;
         const point = getRelativePosition(event);
-        if (activeTool === 'line' || activeTool === 'circle') {
+        if (activeTool === 'line' || activeTool === 'circle' || activeTool === 'rectangle') {
           ctx.putImageData(strokeSnapshot, 0, 0);
           drawShape(point);
+          return;
+        }
+        if (activeTool === 'blend') {
+          blendAt(point);
           return;
         }
         ctx.lineTo(point.x, point.y);
@@ -331,11 +448,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
       function endPaint() {
         if (!drawing) return;
-        if (activeTool === 'line' || activeTool === 'circle') {
-          ctx.globalAlpha = 1;
-          ctx.shadowBlur = 0;
-          ctx.globalCompositeOperation = 'source-over';
-        } else if (activeTool === 'blend') {
+        if (activeTool === 'line' || activeTool === 'circle' || activeTool === 'rectangle') {
           ctx.globalAlpha = 1;
           ctx.shadowBlur = 0;
           ctx.globalCompositeOperation = 'source-over';
@@ -413,5 +526,4 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
     </script>
-  </body>
-</html>
+</Layout>
