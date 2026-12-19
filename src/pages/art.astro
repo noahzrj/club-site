@@ -42,6 +42,27 @@ import Layout from "../layouts/Layout.astro";
       const ART_KEY = 'pixel-atelier-artworks';
       const defaultProfile = { name: '', password: '', creds: 120, accessories: [], claimedAt: '' };
       const profile = JSON.parse(localStorage.getItem(STORAGE_KEY) || JSON.stringify(defaultProfile));
+      profile.rewardClaims = profile.rewardClaims && typeof profile.rewardClaims === 'object' && !Array.isArray(profile.rewardClaims)
+        ? profile.rewardClaims
+        : {};
+      profile.ownedAccessories = Array.isArray(profile.ownedAccessories)
+        ? profile.ownedAccessories
+        : [...(Array.isArray(profile.accessories) ? profile.accessories : [])];
+      const rewardDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const todayDate = new Date();
+      const todayRewardKey = rewardDateKey(todayDate);
+      if (profile.claimedAt === todayDate.toDateString() && !profile.rewardClaims[todayRewardKey]) {
+        profile.rewardClaims[todayRewardKey] = 'legacy';
+      }
+      const weeklyRewards = [
+        { creds: 40 },
+        { creds: 20 },
+        { accessory: 'starpin', name: 'Club star pin', duplicateCreds: 25 },
+        { creds: 30 },
+        { accessory: 'paintbrush', name: 'Pocket paintbrush', duplicateCreds: 25 },
+        { creds: 50 },
+        { accessory: 'dreamwings', name: 'Dream wings', duplicateCreds: 25 },
+      ];
       const balanceNode = document.getElementById('credit-balance');
       const galleryGrid = document.getElementById('gallery-grid');
       const dailyRewardBtn = document.getElementById('daily-reward-btn');
@@ -67,16 +88,30 @@ import Layout from "../layouts/Layout.astro";
       }
 
       function claimDailyReward() {
-        const today = new Date().toDateString();
-        if (profile.claimedAt === today) {
-          alert('You already claimed today\'s bonus.');
+        if (!ensureLoggedIn()) return;
+        const today = new Date();
+        const key = rewardDateKey(today);
+        if (profile.rewardClaims[key]) {
+          alert('You already collected today’s reward.');
           return;
         }
-        profile.creds = Number(profile.creds || 0) + 50;
-        profile.claimedAt = today;
+        const reward = weeklyRewards[today.getDay()];
+        const duplicateAccessory = Boolean(reward.accessory && profile.ownedAccessories.includes(reward.accessory));
+        if (reward.creds) {
+          profile.creds = Number(profile.creds || 0) + reward.creds;
+        } else if (duplicateAccessory) {
+          profile.creds = Number(profile.creds || 0) + reward.duplicateCreds;
+        } else {
+          profile.ownedAccessories.push(reward.accessory);
+        }
+        profile.rewardClaims[key] = reward.accessory || `${reward.creds}-creds`;
+        profile.claimedAt = today.toDateString();
         saveProfile();
         updateBalance();
-        alert('Daily reward claimed: +50 creds');
+        const message = reward.creds || duplicateAccessory
+          ? `+${reward.creds || reward.duplicateCreds} creds`
+          : `${reward.name} added to your wardrobe!`;
+        alert(`Daily reward collected: ${message}`);
       }
 
       function showLogin() {

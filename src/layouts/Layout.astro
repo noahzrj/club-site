@@ -19,8 +19,36 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <script is:inline>
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem('creds-co-site-settings') || '{}');
+        if (savedSettings.winter) document.documentElement.classList.add('winter-theme');
+      } catch {}
+    </script>
   </head>
   <body>
+    <div class="sketch-intro" id="sketch-intro" aria-hidden="true">
+      <svg class="intro-writing" viewBox="0 0 660 210" role="presentation">
+        <path class="pencil-track" id="pencil-track" d="M92 121 C155 101 205 136 268 116 S384 99 445 120 S526 136 568 111" />
+        <g class="intro-mark">
+          <path d="M72 85 89 68 111 90 94 107Z" fill="none" stroke="#ffb703" stroke-width="4" stroke-linejoin="round" />
+          <path d="m75 83 21 21m-9-30 20 20" fill="none" stroke="#ffb703" stroke-width="3" stroke-linecap="round" />
+          <path d="m74 86-3 15 15-3" fill="none" stroke="#f7eedc" stroke-width="3" stroke-linejoin="round" />
+        </g>
+        <text class="intro-title" x="125" y="130">Creds &amp; Co.</text>
+        <path class="intro-underline" d="M129 148 C235 155 350 148 454 151 S528 152 568 143" />
+        <g class="intro-pencil">
+          <path d="m0 0 15-15 7 7L7 7 0 10Z" fill="#ffd46a" stroke="#573c28" stroke-width="2" />
+          <path d="m0 10 5-3 2 4-6 2Z" fill="#f3d4a3" />
+          <path d="m15-15 4-4 7 7-4 4Z" fill="#ee7d68" stroke="#573c28" stroke-width="1.5" />
+          <path d="m0 10-1 5 5-2Z" fill="#31233d" />
+          <animateMotion dur="2.05s" fill="freeze" begin="0.1s" rotate="auto">
+            <mpath href="#pencil-track" />
+          </animateMotion>
+        </g>
+      </svg>
+      <p>Make something wonderful</p>
+    </div>
     <div class="page-shell">
       <header class="topbar">
         <a class="brand" href={siteBase}>Creds <span>&</span> Co.</a>
@@ -30,6 +58,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
           <a href={`${siteBase}art/`} class:active={activePage === "art"}>Art</a>
         </nav>
         <div class="header-status">
+          <button class="secondary-btn" type="button" id="settings-open" aria-haspopup="dialog">Settings</button>
           <span class="credit-pill" id="credit-balance">0 creds</span>
           <button class="primary-btn" type="button" id="daily-reward-btn">Daily reward</button>
         </div>
@@ -47,5 +76,394 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         </nav>
       </footer>
     </div>
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <div class="settings-heading">
+        <h2 id="settings-title">Settings</h2>
+        <button class="secondary-btn" type="button" id="settings-close">Done</button>
+      </div>
+      <div class="settings-controls">
+        <label class="settings-toggle" for="lofi-enabled">
+          <span>Lo-fi music</span>
+          <input id="lofi-enabled" type="checkbox" checked />
+        </label>
+        <label class="settings-volume" for="sound-volume">
+          <span>Sound volume <output id="sound-volume-value">35%</output></span>
+          <input id="sound-volume" type="range" min="0" max="100" value="35" />
+        </label>
+        <label class="settings-toggle" for="winter-theme-enabled">
+          <span>Christmas and winter theme</span>
+          <input id="winter-theme-enabled" type="checkbox" />
+        </label>
+      </div>
+    </dialog>
+    <script is:inline>
+      const SETTINGS_KEY = 'creds-co-site-settings';
+      let savedSettings = {};
+      try { savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch {}
+      const settings = {
+        music: savedSettings.music !== false,
+        volume: Math.max(0, Math.min(100, Number(savedSettings.volume ?? 35))),
+        winter: Boolean(savedSettings.winter),
+      };
+      const settingsDialog = document.getElementById('settings-dialog');
+      const musicToggle = document.getElementById('lofi-enabled');
+      const volumeInput = document.getElementById('sound-volume');
+      const volumeValue = document.getElementById('sound-volume-value');
+      const winterToggle = document.getElementById('winter-theme-enabled');
+      let audioContext = null;
+      let masterGain = null;
+      let musicBus = null;
+      let effectBus = null;
+      let musicTimer = 0;
+      let musicStep = 0;
+      let vinylSource = null;
+      let vinylBuffer = null;
+      let scratchBuffer = null;
+
+      function updateVolume() {
+        volumeValue.value = `${settings.volume}%`;
+        volumeValue.textContent = `${settings.volume}%`;
+        if (masterGain && audioContext) {
+          masterGain.gain.setTargetAtTime(settings.volume / 100, audioContext.currentTime, 0.08);
+        }
+      }
+
+      function makeNoiseBuffer(seconds) {
+        const buffer = audioContext.createBuffer(1, audioContext.sampleRate * seconds, audioContext.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let index = 0; index < samples.length; index += 1) samples[index] = Math.random() * 2 - 1;
+        return buffer;
+      }
+
+      function initializeAudio() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        if (audioContext) return true;
+        audioContext = new AudioContextClass();
+        masterGain = audioContext.createGain();
+        musicBus = audioContext.createGain();
+        effectBus = audioContext.createGain();
+        musicBus.connect(masterGain);
+        effectBus.connect(masterGain);
+        masterGain.connect(audioContext.destination);
+        scratchBuffer = makeNoiseBuffer(0.08);
+        vinylBuffer = makeNoiseBuffer(2);
+        updateVolume();
+        return true;
+      }
+
+      function playTone(frequency, duration, waveform, loudness) {
+        const oscillator = audioContext.createOscillator();
+        const filter = audioContext.createBiquadFilter();
+        const envelope = audioContext.createGain();
+        const now = audioContext.currentTime;
+        oscillator.type = waveform;
+        oscillator.frequency.setValueAtTime(frequency, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1250, now);
+        envelope.gain.setValueAtTime(0.001, now);
+        envelope.gain.linearRampToValueAtTime(loudness, now + 0.04);
+        envelope.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        oscillator.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(musicBus);
+        oscillator.start(now);
+        oscillator.stop(now + duration + 0.02);
+      }
+
+      function playMusicStep() {
+        if (!audioContext || !musicBus) return;
+        const melody = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23, 261.63, 329.63, 493.88, 392, 293.66, 349.23, 440, 349.23];
+        const roots = [130.81, 110, 87.31, 98];
+        playTone(melody[musicStep % melody.length], 0.72, 'triangle', 0.11);
+        if (musicStep % 4 === 0) {
+          const root = roots[Math.floor(musicStep / 4) % roots.length];
+          playTone(root, 2.8, 'sine', 0.12);
+          playTone(root * 1.5, 2.4, 'sine', 0.045);
+        }
+        musicStep += 1;
+      }
+
+      function startMusic() {
+        if (!settings.music || !audioContext || musicTimer) return;
+        musicBus.gain.setTargetAtTime(1, audioContext.currentTime, 0.2);
+        vinylSource = audioContext.createBufferSource();
+        const vinylFilter = audioContext.createBiquadFilter();
+        const vinylGain = audioContext.createGain();
+        vinylSource.buffer = vinylBuffer;
+        vinylSource.loop = true;
+        vinylFilter.type = 'lowpass';
+        vinylFilter.frequency.value = 1800;
+        vinylGain.gain.value = 0.012;
+        vinylSource.connect(vinylFilter);
+        vinylFilter.connect(vinylGain);
+        vinylGain.connect(musicBus);
+        vinylSource.start();
+        playMusicStep();
+        musicTimer = window.setInterval(playMusicStep, 800);
+      }
+
+      function stopMusic() {
+        if (musicTimer) window.clearInterval(musicTimer);
+        musicTimer = 0;
+        if (audioContext && musicBus) musicBus.gain.setTargetAtTime(0, audioContext.currentTime, 0.08);
+        if (vinylSource) {
+          vinylSource.stop(audioContext.currentTime + 0.1);
+          vinylSource = null;
+        }
+      }
+
+      function unlockAudio() {
+        if (!initializeAudio()) return;
+        if (audioContext.state === 'suspended') audioContext.resume();
+        startMusic();
+      }
+
+      function playPencilSound() {
+        if (!audioContext || !effectBus || !scratchBuffer || audioContext.state !== 'running') return;
+        const source = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const envelope = audioContext.createGain();
+        const now = audioContext.currentTime;
+        source.buffer = scratchBuffer;
+        filter.type = 'lowpass';
+        filter.frequency.value = 1900;
+        envelope.gain.setValueAtTime(0.16, now);
+        envelope.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        source.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(effectBus);
+        source.start(now);
+        source.stop(now + 0.08);
+      }
+
+      function playIceCrackSound() {
+        if (!audioContext || !effectBus || !scratchBuffer || audioContext.state !== 'running') return;
+        const now = audioContext.currentTime;
+        const crack = audioContext.createBufferSource();
+        const crackFilter = audioContext.createBiquadFilter();
+        const crackEnvelope = audioContext.createGain();
+        crack.buffer = scratchBuffer;
+        crackFilter.type = 'highpass';
+        crackFilter.frequency.value = 720;
+        crackEnvelope.gain.setValueAtTime(0.001, now);
+        crackEnvelope.gain.linearRampToValueAtTime(0.36, now + 0.008);
+        crackEnvelope.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        crack.connect(crackFilter);
+        crackFilter.connect(crackEnvelope);
+        crackEnvelope.connect(effectBus);
+        crack.start(now);
+        crack.stop(now + 0.16);
+
+        const chime = audioContext.createOscillator();
+        const chimeEnvelope = audioContext.createGain();
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(740, now);
+        chime.frequency.exponentialRampToValueAtTime(280, now + 0.18);
+        chimeEnvelope.gain.setValueAtTime(0.001, now);
+        chimeEnvelope.gain.linearRampToValueAtTime(0.11, now + 0.006);
+        chimeEnvelope.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        chime.connect(chimeEnvelope);
+        chimeEnvelope.connect(effectBus);
+        chime.start(now);
+        chime.stop(now + 0.22);
+      }
+
+      function shatterIcicle(button) {
+        if (button.dataset.shattering) return;
+        button.dataset.shattering = 'true';
+        button.disabled = true;
+        document.dispatchEvent(new Event('site:ice-crack'));
+        const letter = button.parentElement;
+        const fragments = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3;
+        for (let index = 0; index < fragments; index += 1) {
+          const shard = document.createElement('span');
+          shard.className = 'winter-ice-shard';
+          shard.style.setProperty('--shard-x', `${(index - 1) * 11}px`);
+          shard.style.setProperty('--shard-turn', `${(index - 1) * 110}deg`);
+          shard.style.setProperty('--shard-delay', `${index * 35}ms`);
+          letter.append(shard);
+          shard.addEventListener('animationend', () => shard.remove(), { once: true });
+        }
+        button.classList.add('is-falling');
+        button.addEventListener('animationend', () => button.remove(), { once: true });
+      }
+
+      function addTitleIcicles(title) {
+        if (title.dataset.winterDecorated) return;
+        const originalTitle = title.textContent.trim();
+        const characters = Array.from(originalTitle);
+        title.dataset.winterDecorated = 'true';
+        title.dataset.winterOriginal = originalTitle;
+        title.setAttribute('aria-label', originalTitle);
+        title.classList.add('winter-title');
+        const titleText = document.createTextNode(originalTitle);
+        title.replaceChildren(titleText);
+        let letterIndex = 0;
+        let textOffset = 0;
+        characters.forEach((character) => {
+          const characterOffset = textOffset;
+          textOffset += character.length;
+          if (/\s/.test(character)) {
+            return;
+          }
+          if (letterIndex % 3 === 1) {
+            const icicle = document.createElement('button');
+            const length = 13 + (letterIndex % 4) * 5;
+            icicle.type = 'button';
+            icicle.className = 'winter-icicle';
+            icicle.dataset.charIndex = String(characterOffset);
+            icicle.style.setProperty('--icicle-length', `${length}px`);
+            icicle.style.setProperty('--icicle-delay', `${(letterIndex % 5) * 110}ms`);
+            icicle.setAttribute('aria-label', `Break icicle beside ${character}`);
+            icicle.setAttribute('title', 'Break the icicle');
+            icicle.addEventListener('click', (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              shatterIcicle(icicle);
+            });
+            title.append(icicle);
+          }
+          letterIndex += 1;
+        });
+        positionTitleIcicles(title);
+      }
+
+      function positionTitleIcicles(title) {
+        const titleText = [...title.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+        if (!titleText) return;
+        const titleRect = title.getBoundingClientRect();
+        title.querySelectorAll('.winter-icicle').forEach((icicle) => {
+          const index = Number(icicle.dataset.charIndex);
+          const range = document.createRange();
+          range.setStart(titleText, index);
+          range.setEnd(titleText, index + 1);
+          const characterRect = range.getBoundingClientRect();
+          icicle.style.left = `${characterRect.left - titleRect.left + characterRect.width / 2}px`;
+          icicle.style.top = `${characterRect.bottom - titleRect.top}px`;
+        });
+      }
+
+      function addWinterDecorations() {
+        if (!document.documentElement.classList.contains('winter-theme')) return;
+        if (!document.querySelector('.winter-snow-layer')) {
+          const layer = document.createElement('div');
+          layer.className = 'winter-snow-layer';
+          layer.setAttribute('aria-hidden', 'true');
+          for (let index = 0; index < 24; index += 1) {
+            const flake = document.createElement('span');
+            flake.className = 'winter-snowflake';
+            flake.textContent = index % 4 === 0 ? '✳' : '❄';
+            flake.style.setProperty('--snow-left', `${(index * 41 + 13) % 100}%`);
+            flake.style.setProperty('--snow-size', `${10 + (index % 4) * 3}px`);
+            flake.style.setProperty('--snow-duration', `${11 + (index % 7) * 2}s`);
+            flake.style.setProperty('--snow-delay', `${-(index % 13)}s`);
+            flake.style.setProperty('--snow-sway', `${(index % 2 ? 1 : -1) * (22 + (index % 4) * 9)}px`);
+            layer.append(flake);
+          }
+          document.body.append(layer);
+        }
+        document.querySelectorAll('main h1').forEach(addTitleIcicles);
+        const headerBrand = document.querySelector('.topbar .brand');
+        if (headerBrand && !headerBrand.querySelector('.winter-candy-cane')) {
+          const cane = document.createElement('span');
+          cane.className = 'winter-candy-cane';
+          cane.setAttribute('aria-hidden', 'true');
+          headerBrand.append(cane);
+        }
+      }
+
+      function removeWinterDecorations() {
+        document.querySelector('.winter-snow-layer')?.remove();
+        document.querySelector('.topbar .winter-candy-cane')?.remove();
+        document.querySelectorAll('main h1[data-winter-decorated]').forEach((title) => {
+          title.textContent = title.dataset.winterOriginal;
+          title.removeAttribute('aria-label');
+          delete title.dataset.winterDecorated;
+          delete title.dataset.winterOriginal;
+          title.classList.remove('winter-title');
+        });
+      }
+
+      function setWinterTheme(enabled) {
+        document.documentElement.classList.toggle('winter-theme', enabled);
+        if (enabled) addWinterDecorations();
+        else removeWinterDecorations();
+      }
+
+      function saveSettings() {
+        settings.music = musicToggle.checked;
+        settings.volume = Number(volumeInput.value);
+        settings.winter = winterToggle.checked;
+        setWinterTheme(settings.winter);
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        updateVolume();
+        if (settings.music) {
+          unlockAudio();
+          startMusic();
+        } else {
+          stopMusic();
+        }
+      }
+
+      musicToggle.checked = settings.music;
+      volumeInput.value = String(settings.volume);
+      winterToggle.checked = settings.winter;
+      setWinterTheme(settings.winter);
+      updateVolume();
+      document.getElementById('settings-open').addEventListener('click', () => settingsDialog.showModal());
+      document.getElementById('settings-close').addEventListener('click', () => settingsDialog.close());
+      settingsDialog.addEventListener('click', (event) => {
+        if (event.target === settingsDialog) settingsDialog.close();
+      });
+      musicToggle.addEventListener('change', saveSettings);
+      volumeInput.addEventListener('input', saveSettings);
+      winterToggle.addEventListener('change', saveSettings);
+      document.addEventListener('pointerdown', unlockAudio, true);
+      document.addEventListener('keydown', unlockAudio, true);
+      document.addEventListener('site:pencil-scratch', playPencilSound);
+      document.addEventListener('site:ice-crack', playIceCrackSound);
+      document.body.addEventListener('pointermove', (event) => {
+        const snowLayer = document.querySelector('.winter-snow-layer');
+        if (!snowLayer) return;
+        snowLayer.style.setProperty('--pointer-drift', `${((event.clientX / window.innerWidth) - 0.5) * 12}px`);
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        document.querySelectorAll('main h1.winter-title').forEach(positionTitleIcicles);
+      }, { passive: true });
+
+      const intro = document.getElementById('sketch-intro');
+      const introSeenKey = 'creds-co-intro-seen';
+      if (sessionStorage.getItem(introSeenKey) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        intro.remove();
+      } else {
+        sessionStorage.setItem(introSeenKey, 'true');
+        window.setTimeout(() => {
+          intro.classList.add('is-leaving');
+          window.setTimeout(() => intro.remove(), 650);
+        }, 2550);
+      }
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        const revealTargets = document.querySelectorAll(
+          '.hero-copy, .hero-panel, main.container > .panel, .shop-item, .canvas-card, .sidebar-card, .gallery-grid, .site-footer',
+        );
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in-view');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.12 });
+
+        document.body.classList.add('motion-ready');
+        revealTargets.forEach((element, index) => {
+          element.classList.add('reveal-on-scroll');
+          element.style.setProperty('--reveal-delay', `${(index % 5) * 65}ms`);
+          observer.observe(element);
+        });
+      }
+    </script>
   </body>
 </html>

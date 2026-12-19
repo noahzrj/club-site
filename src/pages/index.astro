@@ -4,24 +4,6 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 ---
 
 <Layout title="Creds & Co." activePage="home">
-    <div class="sketch-intro" id="sketch-intro" aria-hidden="true">
-      <svg class="intro-writing" viewBox="0 0 620 190" role="presentation">
-        <path class="pencil-track" id="pencil-track" d="M75 143 C170 160 255 148 340 145 S475 143 535 132" />
-        <text class="intro-title" x="70" y="126">sketch room</text>
-        <path class="intro-underline" d="M76 145 C180 159 260 150 353 146 S475 143 537 132" />
-        <g class="intro-pencil">
-          <path d="m0 0 15-15 7 7L7 7 0 10Z" fill="#ffd46a" stroke="#573c28" stroke-width="2" />
-          <path d="m0 10 5-3 2 4-6 2Z" fill="#f3d4a3" />
-          <path d="m15-15 4-4 7 7-4 4Z" fill="#ee7d68" stroke="#573c28" stroke-width="1.5" />
-          <path d="m0 10-1 5 5-2Z" fill="#31233d" />
-          <animateMotion dur="1.55s" fill="freeze" begin="0.15s" rotate="auto">
-            <mpath href="#pencil-track" />
-          </animateMotion>
-        </g>
-      </svg>
-      <p>Make something wonderful</p>
-    </div>
-
       <main class="container">
         <section class="hero">
           <div class="hero-copy">
@@ -54,6 +36,17 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
               </div>
             </div>
           </div>
+        </section>
+
+        <section class="panel weekly-rewards" aria-labelledby="weekly-rewards-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="weekly-rewards-title">Your week of rewards</h2>
+              <p>Come back each day to collect creds and a few club-exclusive accessories.</p>
+            </div>
+            <button class="primary-btn" id="claim-weekly-reward" type="button">Claim today’s reward</button>
+          </div>
+          <div class="weekly-reward-grid" id="weekly-reward-grid" aria-live="polite"></div>
         </section>
 
         <section class="panel">
@@ -170,6 +163,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         creds: 120,
         ownedAccessories: [],
         equippedAccessories: [],
+        rewardClaims: {},
         claimedAt: '',
       };
       const storedProfile = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -177,6 +171,14 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       const legacyAccessories = Array.isArray(storedProfile?.accessories) ? storedProfile.accessories : [];
       if (!Array.isArray(storedProfile?.ownedAccessories)) profile.ownedAccessories = [...legacyAccessories];
       if (!Array.isArray(storedProfile?.equippedAccessories)) profile.equippedAccessories = [...legacyAccessories];
+      if (!profile.rewardClaims || typeof profile.rewardClaims !== 'object' || Array.isArray(profile.rewardClaims)) {
+        profile.rewardClaims = {};
+      }
+      const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const todayKey = dateKey(new Date());
+      if (profile.claimedAt === new Date().toDateString() && !profile.rewardClaims[todayKey]) {
+        profile.rewardClaims[todayKey] = 'legacy';
+      }
       profile.creds = Number(profile.creds) || 0;
 
       const accessoryCatalog = {
@@ -190,6 +192,9 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         flowercrown: { name: 'Wildflower crown', description: 'Fresh-picked and bright', price: 70, slot: 'headwear' },
         glasses: { name: 'Round glasses', description: 'Bright ideas incoming', price: 50, slot: 'eyewear' },
         backpack: { name: 'Artist backpack', description: 'Room for all your ideas', price: 65, slot: 'back' },
+        starpin: { name: 'Club star pin', description: 'A weekly reward, only for members', slot: 'badge' },
+        paintbrush: { name: 'Pocket paintbrush', description: 'A weekly reward, only for members', slot: 'hand' },
+        dreamwings: { name: 'Dream wings', description: 'A weekly reward, only for members', slot: 'back' },
       };
       profile.ownedAccessories = [...new Set(profile.ownedAccessories.filter((item) => accessoryCatalog[item]))];
       profile.equippedAccessories = [...new Set(
@@ -203,6 +208,17 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       const rewardBtn = document.getElementById('daily-reward-btn');
       const accessoryList = document.getElementById('accessory-list');
       const inventoryCount = document.getElementById('inventory-count');
+      const weeklyRewardGrid = document.getElementById('weekly-reward-grid');
+      const claimWeeklyRewardButton = document.getElementById('claim-weekly-reward');
+      const weeklyRewards = [
+        { name: 'Sunday', creds: 40 },
+        { name: 'Monday', creds: 20 },
+        { name: 'Tuesday', accessory: 'starpin', duplicateCreds: 25 },
+        { name: 'Wednesday', creds: 30 },
+        { name: 'Thursday', accessory: 'paintbrush', duplicateCreds: 25 },
+        { name: 'Friday', creds: 50 },
+        { name: 'Saturday', accessory: 'dreamwings', duplicateCreds: 25 },
+      ];
       const avatarStages = [...document.querySelectorAll('.avatar-interactive')];
       const avatarMarkup = createProfileAvatar();
       document.querySelectorAll('.avatar-art-slot').forEach((slot) => {
@@ -249,19 +265,11 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         accessory('hoodie', '');
         accessory('scarf', '');
         accessory('backpack', '');
+        accessory('starpin', '✦');
+        accessory('paintbrush', '✎');
+        accessory('dreamwings', '');
 
         return art;
-      }
-
-      const intro = document.getElementById('sketch-intro');
-      if (sessionStorage.getItem('sketch-room-intro-seen') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        intro.remove();
-      } else {
-        sessionStorage.setItem('sketch-room-intro-seen', 'true');
-        window.setTimeout(() => {
-          intro.classList.add('is-leaving');
-          window.setTimeout(() => intro.remove(), 650);
-        }, 2300);
       }
 
       function persistProfile() {
@@ -289,7 +297,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       function renderAvatar() {
         const equipped = new Set(profile.equippedAccessories);
         avatarStages.forEach((stage) => {
-          stage.classList.toggle('equipped-wings', equipped.has('wings'));
+          stage.classList.toggle('equipped-wings', equipped.has('wings') || equipped.has('dreamwings'));
           stage.querySelectorAll('.avatar-gear[data-item]').forEach((node) => {
             node.classList.toggle('is-equipped', equipped.has(node.dataset.item));
           });
@@ -300,7 +308,45 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         avatarBadges.textContent = `${equippedCount} ${equippedCount === 1 ? 'accessory' : 'accessories'} equipped`;
         inventoryCount.textContent = `${profile.ownedAccessories.length} owned`;
         renderInventory();
+        renderWeeklyRewards();
         renderShop();
+      }
+
+      function renderWeeklyRewards() {
+        const now = new Date();
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - now.getDay());
+        startOfWeek.setHours(0, 0, 0, 0);
+        const today = new Date(now);
+        today.setHours(0, 0, 0, 0);
+        weeklyRewardGrid.replaceChildren();
+
+        weeklyRewards.forEach((reward, index) => {
+          const date = new Date(startOfWeek);
+          date.setDate(startOfWeek.getDate() + index);
+          const claimed = Boolean(profile.rewardClaims[dateKey(date)]);
+          const isToday = date.getTime() === today.getTime();
+          const card = document.createElement('article');
+          card.className = `weekly-reward-card${isToday ? ' is-today' : ''}${claimed ? ' is-claimed' : ''}`;
+          const day = document.createElement('strong');
+          day.textContent = reward.name;
+          const dateLabel = document.createElement('small');
+          dateLabel.textContent = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          const prize = document.createElement('span');
+          prize.className = 'weekly-reward-prize';
+          prize.textContent = reward.accessory
+            ? `${accessoryCatalog[reward.accessory].name}${profile.ownedAccessories.includes(reward.accessory) ? ` · +${reward.duplicateCreds} creds if owned` : ''}`
+            : `✦ ${reward.creds} creds`;
+          const status = document.createElement('small');
+          status.className = 'weekly-reward-status';
+          status.textContent = claimed ? 'Collected' : isToday ? 'Today · ready' : date < today ? 'Missed' : 'Coming up';
+          card.append(day, dateLabel, prize, status);
+          weeklyRewardGrid.append(card);
+        });
+
+        const claimedToday = Boolean(profile.rewardClaims[todayKey]);
+        claimWeeklyRewardButton.disabled = claimedToday;
+        claimWeeklyRewardButton.textContent = claimedToday ? 'Today’s reward collected' : 'Claim today’s reward';
       }
 
       function renderInventory() {
@@ -367,18 +413,35 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
         });
       }
 
-      function claimDailyReward() {
+      function claimDailyReward(showMessage = true) {
         if (!ensureLoggedIn()) return;
-        const today = new Date().toDateString();
-        if (profile.claimedAt === today) {
-          alert('Already claimed today\'s reward partner.');
+        const today = new Date();
+        const key = dateKey(today);
+        if (profile.rewardClaims[key]) {
+          if (showMessage) alert('You already collected today’s reward.');
           return;
         }
-        profile.creds = Number(profile.creds || 0) + 50;
-        profile.claimedAt = today;
+        const reward = weeklyRewards[today.getDay()];
+        const duplicateAccessory = Boolean(reward.accessory && profile.ownedAccessories.includes(reward.accessory));
+        if (reward.creds) profile.creds = Number(profile.creds || 0) + reward.creds;
+        if (reward.accessory) {
+          if (duplicateAccessory) {
+            profile.creds = Number(profile.creds || 0) + reward.duplicateCreds;
+          } else {
+            profile.ownedAccessories.push(reward.accessory);
+          }
+        }
+        profile.rewardClaims[key] = reward.accessory || `${reward.creds}-creds`;
+        profile.claimedAt = today.toDateString();
         saveProfile();
         updateBalance();
-        alert('Daily reward: +50 creds');
+        renderAvatar();
+        if (showMessage) {
+          const prize = reward.accessory && !duplicateAccessory
+            ? `${accessoryCatalog[reward.accessory].name} added to your wardrobe!`
+            : `+${reward.creds || reward.duplicateCreds} creds`;
+          alert(`Daily reward collected: ${prize}`);
+        }
       }
 
       function purchaseAccessory(itemName, price) {
@@ -410,6 +473,7 @@ const siteBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
       }
 
       rewardBtn.addEventListener('click', claimDailyReward);
+      claimWeeklyRewardButton.addEventListener('click', claimDailyReward);
 
       loginForm.addEventListener('submit', (event) => {
         event.preventDefault();
